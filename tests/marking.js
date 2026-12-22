@@ -41,6 +41,12 @@
       ['typed word, English: spelling exact', { type: 'text', alts: ['photosynthesis'], fuzzy: false, wrong: [] }, { 'PHOTOSYNTHESIS': true, 'photosynthesys': false }],
       ['typed word, a listed wrong option is never a slip', { type: 'text', alts: ['cation'], fuzzy: true, wrong: ['cations'] }, { 'cation': true, 'cations': false }],
       ['typed word, alternative answers', { type: 'text', alts: ['New Delhi', 'Delhi'], fuzzy: true, wrong: [] }, { 'new delhi': true, 'Delhi': true, 'Mumbai': false }],
+      // singular or plural, a word joined or apart and a number in words or digits are the same answer (not in English)
+      ['typed words, singular/plural and joined words', { type: 'text', alts: ['non-current liabilities'], fuzzy: true, wrong: [] }, { 'non-current liability': true, 'noncurrent liabilities': true, 'Non Current Liability': true, 'current liabilities': false }],
+      ['typed words, plural ending -es and -ies', { type: 'text', alts: ['process', 'body'], fuzzy: true, wrong: [] }, { 'processes': true, 'bodies': true, 'notes': false }],
+      ['typed number, words or digits', { type: 'text', alts: ['five'], fuzzy: true, wrong: [] }, { '5': true, 'Five': true, '6': false }],
+      ['typed word, plural of a listed wrong option is still wrong', { type: 'text', alts: ['anode'], fuzzy: true, wrong: ['cathode'] }, { 'anodes': true, 'cathodes': false }],
+      ['typed word, English: singular/plural exact', { type: 'text', alts: ['boxes'], fuzzy: false, wrong: [] }, { 'boxes': true, 'box': false }],
     ];
     cases.forEach(([name, part, inputs]) => Object.keys(inputs).forEach(v =>
       eq(g, `${name}: "${v}" is ${inputs[v] ? 'right' : 'wrong'}`, A.checkPart(part, v), inputs[v])));

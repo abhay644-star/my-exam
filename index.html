@@ -750,8 +750,8 @@ function checkPart(p,val){
   // symbol for symbol; an answer of only symbols that matches none of them is wrong, not "near" anything
   if(p.type==='text'){const u=normUser(val),raw=String(val).replace(/\s+/g,'');
     if(p.alts.some(a=>{const n=normAns(a);return n?n===u:raw!==''&&symAns(a)===raw;}))return true;if(!p.fuzzy||!u)return false;
-    if((p.wrong||[]).some(w=>{const n=normAns(w);return n===u||near(u,n);}))return false;
-    return p.alts.some(a=>near(u,normAns(a)));}
+    if((p.wrong||[]).some(w=>{const n=normAns(w);return n===u||near(u,n)||looseEq(u,n);}))return false;
+    return p.alts.some(a=>{const n=normAns(a);return near(u,n)||looseEq(u,n);});}
   if(p.unit){const ue=p.unit.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');val=String(val).replace(new RegExp('\\s*'+ue+'\\s*$','i'),'');}
   if(p.mustParen&&!/\(/.test(String(val)))return false;
   if(p.surd&&!/√|sqrt/i.test(String(val)))return false;
@@ -769,6 +769,15 @@ function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const m=[];for(let i
 // one slip allowed per long word (5+ letters); short words, numbers and word counts must match exactly
 function near(u,n){const a=u.split(' '),b=n.split(' ');if(a.length!==b.length||u===n)return false;let slips=0;
   for(let i=0;i<a.length;i++){if(a[i]===b[i])continue;if(/\d/.test(b[i])||b[i].length<5||lev(a[i],b[i])>1)return false;slips++;}return slips>0&&slips<=2;}
+// singular or plural ("liability", "liabilities"), a word written joined or apart ("noncurrent", "non current") and a
+// number from zero to twenty in words or digits count as the same answer. Only for subjects marked with p.fuzzy (not
+// English, where the form is often what is tested) and not for Hindi.
+const NUMW='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ');
+function wForms(w){const f=[w];if(w.length>3&&/s$/.test(w)&&!/(ss|us|is)$/.test(w)){f.push(w.slice(0,-1));if(/(s|x|z|ch|sh)es$/.test(w))f.push(w.slice(0,-2));if(w.length>4&&/ies$/.test(w))f.push(w.slice(0,-3)+'y');}return f;}
+function looseEq(u,n){if(!u||!n||u===n||/[ऀ-ॿ]/.test(u+n))return false;
+  const num=s=>s.split(' ').map(w=>{const k=NUMW.indexOf(w);return k>=0?String(k):w;}),a=num(u),b=num(n);
+  const same=(x,y)=>{const fy=wForms(y);return wForms(x).some(f=>fy.indexOf(f)>=0);};
+  return (a.length===b.length&&a.every((x,i)=>same(x,b[i])))||same(a.join(''),b.join(''));}
 // a written answer with an internal choice: the alternative the student answered (c = '1': the OR question)
 const selfUse=(p,c)=>p.alt&&String(c)==='1'?p.alt:p;
 // marks as a board marking scheme writes them: ½ mark, 1 mark, 1½ marks
